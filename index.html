@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Что приготовить</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#111314" />
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+  </head>
+  <body>
+    <!-- Экран входа / регистрации -->
+    <section id="screen-auth" class="screen">
+      <h2 id="auth-title">Вход</h2>
+
+      <div class="auth-form">
+        <input type="email" id="auth-email" placeholder="Email" />
+        <input type="password" id="auth-password" placeholder="Пароль" />
+        <p id="auth-error" class="auth-error"></p>
+
+        <button id="btn-auth-submit">Войти</button>
+        <button id="btn-auth-toggle" class="secondary">Нет аккаунта? Зарегистрироваться</button>
+        <button id="btn-auth-skip" class="secondary">Продолжить без входа</button>
+      </div>
+    </section>
+
+    <div class="app">
+      <div class="lang-switcher">
+        <button id="btn-account" class="btn-account" title="Аккаунт">👤</button>
+        <div class="lang-right">
+          <button id="theme-toggle" onclick="toggleTheme()">🌙</button>
+          <button onclick="setLanguage('ru')">RU</button>
+          <button onclick="setLanguage('az')">AZ</button>
+          <button onclick="setLanguage('en')">EN</button>
+        </div>
+      </div>
+
+      <!-- Стартовый экран -->
+      <section id="screen-start" class="screen active">
+        <h1 data-for-translation="start_title">Что приготовить?</h1>
+        <p data-for-translation="start_subtitle">
+          Отметьте продукты, которые у вас есть
+        </p>
+        <button id="btn-go-products" data-for-translation="btn_continue">
+          Продолжить
+        </button>
+        <button id="btn-go-ai" class="secondary" data-for-translation="btn_ai_menu">
+          Спросить ИИ-совет
+        </button>
+        <button id="btn-go-game" class="secondary" data-for-translation="btn_game_menu">
+          🎮 Мини-игра
+        </button>
+      </section>
+
+      <!-- Экран аккаунта -->
+<!-- Экран аккаунта -->
+<section id="screen-account" class="screen">
+  <h2 data-for-translation="account_title">Аккаунт</h2>
+
+  <div class="account-card">
+    <div class="account-email" id="account-email">—</div>
+    <p class="account-hint" data-for-translation="account_hint">
+      Здесь хранятся ваши продукты и настройки
+    </p>
+
+    <div class="account-profile" id="account-profile">
+      <div class="profile-header">
+        <h3 data-for-translation="account_profile_title">Ваш профиль</h3>
+        <button id="btn-edit-profile" class="btn-edit-profile">Изменить</button>
+      </div>
+
+      <div id="account-stats" class="account-stats"></div>
+
+      <div id="account-edit-form" class="account-edit-form" style="display: none;">
+        <!-- ... форма редактирования как была ... -->
+      </div>
+    </div>
+
+    <button id="btn-logout" class="secondary" data-for-translation="btn_logout">
+      Выйти из аккаунта
+    </button>
+    <button id="btn-create-new" class="secondary" data-for-translation="btn_create_new">
+      Создать новый аккаунт
+    </button>
+  </div>
+
+  <!-- Кнопка рациона остаётся в аккаунте -->
+  <button id="btn-go-mealplan" class="secondary" data-for-translation="btn_mealplan_menu">
+    📅 Дневной рацион
+  </button>
+
+  <button id="btn-back-account" class="secondary" data-for-translation="btn_back">
+    ← Назад
+  </button>
+</section>
+
+<!-- ===== Экран дневного рациона (ВНЕ аккаунта!) ===== -->
+<section id="screen-mealplan" class="screen">
+  <h2 data-for-translation="mealplan_title">Ваш дневной рацион</h2>
+
+  <!-- Настройки рациона -->
+  <div class="mealplan-settings">
+    <div class="edit-row">
+      <label data-for-translation="mealplan_meals_count">Количество приёмов</label>
+      <select id="mealplan-meals-count">
+        <option value="2">2 приёма</option>
+        <option value="3" selected>3 приёма</option>
+        <option value="4">4 приёма</option>
+        <option value="5">5 приёмов</option>
+      </select>
+    </div>
+
+    <div class="mealplan-time-row">
+      <div class="edit-row">
+        <label data-for-translation="mealplan_time_from">С</label>
+        <input type="time" id="mealplan-time-from" value="08:00">
+      </div>
+      <div class="edit-row">
+        <label data-for-translation="mealplan_time_to">До</label>
+        <input type="time" id="mealplan-time-to" value="20:00">
+      </div>
+    </div>
+  </div>
+
+  <div id="mealplan-summary" class="mealplan-summary"></div>
+  <div id="mealplan-list" class="mealplan-list"></div>
+
+  <button id="btn-regenerate-plan" class="secondary" data-for-translation="btn_regenerate_plan">
+    🔄 Сгенерировать заново
+  </button>
+  <button id="btn-back-mealplan" class="secondary" data-for-translation="btn_back">
+    ← Назад
+  </button>
+</section>
+
+<!-- Модалка замены блюда -->
+<div id="swap-modal" class="calorie-modal hidden">
+  <div class="calorie-modal-content">
+    <button id="btn-close-swap-modal" class="btn-close-waiting calorie-modal-close">✕</button>
+    <h2 data-for-translation="swap_modal_title">Выберите замену</h2>
+    <div id="swap-options-list" class="swap-options-list"></div>
+  </div>
+</div>
+
+</section>
+
+      <!-- Мини-игра -->
+      <section id="screen-game" class="screen">
+        <h2 data-for-translation="game_title">Нарежь продукты</h2>
+
+        <div class="game-stats">
+          <div class="game-stat">
+            <span id="game-score">0</span>
+            <span data-for-translation="game_score_label">Очки</span>
+          </div>
+          <div class="game-stat">
+            <span id="game-lives">❤️❤️❤️</span>
+            <span data-for-translation="game_lives_label">Жизни</span>
+          </div>
+        </div>
+
+        <div class="game-canvas-wrap">
+          <canvas id="game-canvas"></canvas>
+          <div id="game-overlay" class="game-overlay">
+            <p id="game-overlay-text" data-for-translation="game_start_text">
+              Проводи по продуктам, чтобы нарезать!
+            </p>
+            <button id="btn-game-start" data-for-translation="btn_game_start">
+              Начать игру
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-back-game" class="secondary" data-for-translation="btn_back">
+          ← Назад
+        </button>
+      </section>
+
+      <!-- Продукты -->
+      <section id="screen-products" class="screen">
+        <h2 data-for-translation="products_title">Ваши продукты</h2>
+
+        <div class="photo-row">
+          <label for="photo-input" class="photo-btn" data-for-translation="btn_photo">
+            Сфотографировать холодильник
+          </label>
+          <input type="file" id="photo-input" accept="image/*" capture="environment" hidden />
+        </div>
+
+        <div id="photo-preview-wrap" class="photo-preview-wrap" style="display: none">
+          <img id="photo-preview" alt="preview" />
+          <button id="btn-analyze-photo" data-for-translation="btn_analyze">
+            Распознать продукты
+          </button>
+          <p id="analyze-status" class="analyze-status"></p>
+        </div>
+
+        <div class="add-product-row">
+          <input
+            type="text"
+            id="product-input"
+            data-for-translation-placeholder="products_placeholder"
+            placeholder="Например: яйца"
+          />
+          <button id="btn-add-product" data-for-translation="btn_add">
+            Добавить
+          </button>
+        </div>
+
+        <div id="products-list"></div>
+
+        <button id="btn-find-recipes" data-for-translation="btn_find_recipes">
+          Найти рецепты
+        </button>
+      </section>
+
+      <!-- Рецепты + фильтры -->
+      <section id="screen-recipes" class="screen">
+        <h2 data-for-translation="recipes_title">Подходящие рецепты</h2>
+
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">Все</button>
+          <button class="filter-btn" data-filter="fast">Быстро</button>
+          <button class="filter-btn" data-filter="budget">Бюджетно</button>
+          <button class="filter-btn" data-filter="veggie">Вегетарианское</button>
+        </div>
+
+        <div id="recipes-list"></div>
+
+        <button
+          id="btn-back-products"
+          class="secondary"
+          data-for-translation="btn_back_products"
+        >
+          Назад к продуктам
+        </button>
+      </section>
+
+      <!-- Детали рецепта -->
+      <section id="screen-recipe-detail" class="screen">
+        <button
+          id="btn-back-recipes"
+          class="secondary"
+          data-for-translation="btn_back"
+        >
+          ← Назад
+        </button>
+        <div id="recipe-detail-content"></div>
+      </section>
+
+      <!-- ИИ-чат -->
+      <section id="screen-ai" class="screen">
+        <h2 data-for-translation="ai_title">Спросить совета</h2>
+
+        <div id="ai-chat"></div>
+
+        <!-- Игра ожидания -->
+        <div id="waiting-game-wrap" class="waiting-game-wrap hidden">
+          <div class="waiting-game-header">
+            <p class="waiting-game-hint" data-for-translation="waiting_game_hint">
+              Пока ИИ думает — порежь что-нибудь!
+            </p>
+            <div class="waiting-game-right">
+              <span id="waiting-game-score" class="waiting-game-score">0</span>
+              <button id="btn-close-waiting-game" class="btn-close-waiting" title="Закрыть">
+                ✕
+              </button>
+            </div>
+          </div>
+          <canvas id="waiting-game-canvas"></canvas>
+        </div>
+
+        <div class="ai-input-row">
+          <input
+            type="text"
+            id="ai-question-input"
+            data-for-translation-placeholder="ai_placeholder"
+            placeholder="Например: чем заменить яйца в омлете?"
+          />
+          <button id="btn-ai-ask" data-for-translation="btn_ai_ask">Спросить</button>
+        </div>
+
+        <button id="btn-back-ai" class="secondary" data-for-translation="btn_back">
+          ← Назад
+        </button>
+      </section>
+
+      <!-- Онбординг -->
+      <section id="screen-onboarding" class="screen">
+        <h2 data-for-translation="onboarding_title">Расскажите о себе</h2>
+        <p data-for-translation="onboarding_subtitle">Это поможет подбирать рецепты точнее</p>
+
+        <div class="onboarding-block">
+          <h3 data-for-translation="onboarding_goal_label">Какая у вас цель?</h3>
+          <div class="option-grid" id="goal-options">
+            <button class="option-btn" data-value="lose_weight" data-for-translation="goal_lose_weight">Похудение</button>
+            <button class="option-btn" data-value="gain_weight" data-for-translation="goal_gain_weight">Набор массы</button>
+            <button class="option-btn" data-value="maintain" data-for-translation="goal_maintain">Поддержание веса</button>
+            <button class="option-btn" data-value="just_recipes" data-for-translation="goal_just_recipes">Просто рецепты</button>
+          </div>
+        </div>
+
+        <div class="onboarding-block">
+          <h3 data-for-translation="onboarding_body_label">Вес и рост (необязательно)</h3>
+          <div class="onboarding-row">
+            <input type="number" id="onboarding-weight" data-for-translation-placeholder="onboarding_weight_placeholder" placeholder="Вес, кг">
+            <input type="number" id="onboarding-height" data-for-translation-placeholder="onboarding_height_placeholder" placeholder="Рост, см">
+          </div>
+        </div>
+
+        <div class="onboarding-block">
+          <h3 data-for-translation="onboarding_diet_label">Пищевые ограничения</h3>
+          <div class="option-grid" id="diet-options">
+            <button class="option-btn" data-value="none" data-for-translation="diet_none">Без ограничений</button>
+            <button class="option-btn" data-value="vegetarian" data-for-translation="diet_vegetarian">Вегетарианское</button>
+          </div>
+        </div>
+
+        <button id="btn-onboarding-submit" data-for-translation="btn_onboarding_submit">Готово</button>
+        <button id="btn-onboarding-skip" class="secondary" data-for-translation="btn_onboarding_skip">Пропустить</button>
+      </section>
+    </div>
+
+<button id="btn-calorie-camera" class="fab-camera" title="Узнать калории блюда">
+  <img src="icons/2965705.png" alt="Камера" class="fab-camera-icon">
+</button><input type="file" id="calorie-photo-input" accept="image/*" capture="environment" hidden />
+
+<div id="calorie-modal" class="calorie-modal hidden">
+  <div class="calorie-modal-content">
+    <button id="btn-close-calorie-modal" class="btn-close-waiting calorie-modal-close">✕</button>
+    <h2 data-for-translation="calorie_modal_title">Калорийность блюда</h2>
+
+    <div id="calorie-preview-wrap" class="calorie-preview-wrap hidden">
+      <img id="calorie-photo-preview" alt="preview" />
+    </div>
+
+    <p id="calorie-status" class="analyze-status"></p>
+
+    <div id="calorie-result" class="calorie-result hidden">
+      <div class="calorie-dish-name" id="calorie-dish-name"></div>
+      <div class="calories-box">
+        <div class="calories-title" data-for-translation="estimated_calories">Примерная калорийность</div>
+        <div class="calories-value" id="calorie-total">0 ккал</div>
+        <div class="nutrition-grid" id="calorie-macros"></div>
+      </div>
+      <p class="calorie-disclaimer" data-for-translation="calorie_disclaimer">
+        Оценка приблизительная, зависит от размера порции и способа приготовления
+      </p>
+    </div>
+  </div>
+</div>
+
+    <script src="translations.js"></script>
+    <script src="recipes.js"></script>
+    <script src="app.js"></script>
+    <script>
+      applyTranslations();
+    </script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js");
+      }
+    </script>
+  </body>
+</html>

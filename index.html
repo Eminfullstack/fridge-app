@@ -77,9 +77,73 @@
 
       <div id="account-stats" class="account-stats"></div>
 
-      <div id="account-edit-form" class="account-edit-form" style="display: none;">
-        <!-- ... форма редактирования как была ... -->
-      </div>
+     
+<div id="account-edit-form" class="account-edit-form" style="display: none;">
+
+  <h3>Редактирование профиля</h3>
+
+  <div class="edit-row">
+    <label>Цель</label>
+    <select id="edit-goal">
+      <option value="lose_weight">Похудение</option>
+      <option value="gain_weight">Набор массы</option>
+      <option value="maintain">Поддержание веса</option>
+      <option value="just_recipes">Просто рецепты</option>
+    </select>
+  </div>
+
+  <div class="edit-row">
+    <label>Пол</label>
+    <select id="edit-gender">
+      <option value="male">Мужчина</option>
+      <option value="female">Женщина</option>
+    </select>
+  </div>
+
+  <div class="edit-row">
+    <label>Вес (кг)</label>
+    <input type="number" id="edit-weight" min="1" max="500">
+  </div>
+
+  <div class="edit-row">
+    <label>Рост (см)</label>
+    <input type="number" id="edit-height" min="1" max="300">
+  </div>
+
+  <div class="edit-row">
+    <label>Возраст</label>
+    <input type="number" id="edit-age" min="1" max="120">
+  </div>
+
+  <div class="edit-row">
+    <label>Физическая активность</label>
+    <select id="edit-activity">
+      <option value="1.2">Сидячий образ жизни</option>
+      <option value="1.375">Лёгкая активность</option>
+      <option value="1.55">Умеренная активность</option>
+      <option value="1.725">Высокая активность</option>
+      <option value="1.9">Очень высокая активность</option>
+    </select>
+  </div>
+
+  <div class="edit-row">
+    <label>Питание</label>
+    <select id="edit-diet">
+      <option value="none">Без ограничений</option>
+      <option value="vegetarian">Вегетарианское</option>
+    </select>
+  </div>
+
+  <button type="button" id="btn-save-profile">
+    Сохранить
+  </button>
+
+  <button type="button" id="btn-cancel-edit" class="secondary">
+    Отмена
+  </button>
+
+</div>
+
     </div>
 
     <button id="btn-logout" class="secondary" data-for-translation="btn_logout">

@@ -230,6 +230,10 @@ function setLanguage(lang) {
     renderRecipes();
   } else if (activeScreen === 'screen-recipe-detail') {
     renderRecipeDetail();
+  } else if (activeScreen === 'screen-mealplan') {
+    renderMealPlanScreen();
+  } else if (activeScreen === 'screen-account' && typeof loadAccountProfile === 'function') {
+    loadAccountProfile();
   }
 }
 

@@ -63,7 +63,28 @@ const translations = {
   btn_regenerate_plan: "🔄 Сгенерировать заново",
   btn_swap_meal: "Заменить",
   swap_modal_title: "Выберите замену",
-  mealplan_meals_label: "Приёмов", mealplan_timerange_label: "Время"
+  mealplan_meals_label: "Приёмов", mealplan_timerange_label: "Время",
+   account_guest: "Вы вошли как гость",
+  account_empty: "Данные профиля не заполнены",
+  account_load_error: "Не удалось загрузить данные",
+  stat_goal: "Цель",
+  stat_gender: "Пол",
+  stat_weight: "Вес",
+  stat_height: "Рост",
+  stat_age: "Возраст",
+  stat_activity: "Активность",
+  stat_diet: "Питание",
+  gender_male: "Мужчина",
+  gender_female: "Женщина",
+  unit_kg: "кг",
+  unit_cm: "см",
+  unit_years: "лет",
+  recommended_calories: "Рекомендуемые калории",
+  rec_lose_weight: "Для похудения рекомендуется",
+  rec_gain_weight: "Для набора массы рекомендуется",
+  rec_maintain: "Для поддержания веса",
+  rec_default: "Примерная норма:"
+    
   },
   az: {
     start_title: "Nə bişirim?",
@@ -129,7 +150,28 @@ const translations = {
   btn_regenerate_plan: "🔄 Yenidən yarat",
   btn_swap_meal: "Dəyişdir",
   swap_modal_title: "Əvəzini seçin",
-  mealplan_meals_label: "Qəbullar", mealplan_timerange_label: "Vaxt" 
+  mealplan_meals_label: "Qəbullar", mealplan_timerange_label: "Vaxt",
+    account_guest: "Qonaq kimi daxil olmusunuz",
+  account_empty: "Profil məlumatları doldurulmayıb",
+  account_load_error: "Məlumatlar yüklənmədi",
+  stat_goal: "Məqsəd",
+  stat_gender: "Cins",
+  stat_weight: "Çəki",
+  stat_height: "Boy",
+  stat_age: "Yaş",
+  stat_activity: "Aktivlik",
+  stat_diet: "Qidalanma",
+  gender_male: "Kişi",
+  gender_female: "Qadın",
+  unit_kg: "kq",
+  unit_cm: "sm",
+  unit_years: "yaş",
+  recommended_calories: "Tövsiyə olunan kalori",
+  rec_lose_weight: "Arıqlamaq üçün tövsiyə olunur",
+  rec_gain_weight: "Kilo almaq üçün tövsiyə olunur",
+  rec_maintain: "Çəkini saxlamaq üçün",
+  rec_default: "Təxmini norma:"
+    
   },
   en: {
     start_title: "What to cook?",
@@ -195,7 +237,27 @@ const translations = {
   btn_regenerate_plan: "🔄 Regenerate",
   btn_swap_meal: "Swap",
   swap_modal_title: "Choose a replacement",
-  mealplan_meals_label: "Meals", mealplan_timerange_label: "Time"
+  mealplan_meals_label: "Meals", mealplan_timerange_label: "Time",
+    account_guest: "You're signed in as a guest",
+  account_empty: "Profile data not filled in",
+  account_load_error: "Couldn't load data",
+  stat_goal: "Goal",
+  stat_gender: "Gender",
+  stat_weight: "Weight",
+  stat_height: "Height",
+  stat_age: "Age",
+  stat_activity: "Activity",
+  stat_diet: "Diet",
+  gender_male: "Male",
+  gender_female: "Female",
+  unit_kg: "kg",
+  unit_cm: "cm",
+  unit_years: "y.o.",
+  recommended_calories: "Recommended Calories",
+  rec_lose_weight: "For weight loss, we recommend",
+  rec_gain_weight: "For muscle gain, we recommend",
+  rec_maintain: "To maintain weight",
+  rec_default: "Approximate norm:"
   }
 };
 
@@ -232,7 +294,7 @@ function setLanguage(lang) {
     renderRecipeDetail();
   } else if (activeScreen === 'screen-mealplan') {
     renderMealPlanScreen();
-  } else if (activeScreen === 'screen-account' && typeof loadAccountProfile === 'function') {
+  } else if (activeScreen === 'screen-account') {
     loadAccountProfile();
   }
 }

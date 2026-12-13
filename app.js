@@ -1101,6 +1101,7 @@ function calculateTargetCalories(profile) {
 
   const activityFactor = Number(activity) || 1.55;
   const tdee = Math.round(bmr * activityFactor);
+  const t = translations[currentLang] || {};
 
   let target = tdee;
   let recommendation = '';
@@ -1109,17 +1110,17 @@ function calculateTargetCalories(profile) {
     case 'lose_weight':
       target = Math.round(tdee - 400);
       if (target < 1400) target = 1400;
-      recommendation = `Для похудения рекомендуется ~${target} ккал`;
+      recommendation = `${t.rec_lose_weight || 'Для похудения рекомендуется'} ~${target} ${t.calories_label || 'ккал'}`;
       break;
     case 'gain_weight':
       target = Math.round(tdee + 300);
-      recommendation = `Для набора массы рекомендуется ~${target} ккал`;
+      recommendation = `${t.rec_gain_weight || 'Для набора массы рекомендуется'} ~${target} ${t.calories_label || 'ккал'}`;
       break;
     case 'maintain':
-      recommendation = `Для поддержания веса ~${tdee} ккал`;
+      recommendation = `${t.rec_maintain || 'Для поддержания веса'} ~${tdee} ${t.calories_label || 'ккал'}`;
       break;
     default:
-      recommendation = `Примерная норма: ~${tdee} ккал`;
+      recommendation = `${t.rec_default || 'Примерная норма:'} ~${tdee} ${t.calories_label || 'ккал'}`;
   }
 
   return { bmr: Math.round(bmr), tdee, target, recommendation };
@@ -1133,8 +1134,10 @@ async function loadAccountProfile() {
   if (editForm) editForm.style.display = 'none';
   statsEl.style.display = 'block';
 
+  const t = translations[currentLang] || {};
+
   if (!currentUser) {
-    statsEl.innerHTML = `<p class="account-empty">Вы вошли как гость</p>`;
+    statsEl.innerHTML = `<p class="account-empty">${t.account_guest || 'Вы вошли как гость'}</p>`;
     return;
   }
 
@@ -1142,7 +1145,7 @@ async function loadAccountProfile() {
     const doc = await db.collection('users').doc(currentUser.uid).get();
 
     if (!doc.exists) {
-      statsEl.innerHTML = `<p class="account-empty">Данные пока не заполнены</p>`;
+      statsEl.innerHTML = `<p class="account-empty">${t.account_empty || 'Данные пока не заполнены'}</p>`;
       currentProfileData = {};
       return;
     }
@@ -1155,48 +1158,48 @@ async function loadAccountProfile() {
 
     if (data.goal) {
       const goalText = goalLabels[data.goal]?.[lang] || data.goal;
-      html += `<div class="stat-row"><span class="stat-label">Цель</span><span class="stat-value">${goalText}</span></div>`;
+      html += `<div class="stat-row"><span class="stat-label">${t.stat_goal || 'Цель'}</span><span class="stat-value">${goalText}</span></div>`;
     }
 
     if (data.gender) {
-      const genderText = data.gender === 'female' ? 'Женщина' : 'Мужчина';
-      html += `<div class="stat-row"><span class="stat-label">Пол</span><span class="stat-value">${genderText}</span></div>`;
+      const genderText = data.gender === 'female' ? (t.gender_female || 'Женщина') : (t.gender_male || 'Мужчина');
+      html += `<div class="stat-row"><span class="stat-label">${t.stat_gender || 'Пол'}</span><span class="stat-value">${genderText}</span></div>`;
     }
 
-    if (data.weight) html += `<div class="stat-row"><span class="stat-label">Вес</span><span class="stat-value">${data.weight} кг</span></div>`;
-    if (data.height) html += `<div class="stat-row"><span class="stat-label">Рост</span><span class="stat-value">${data.height} см</span></div>`;
-    if (data.age) html += `<div class="stat-row"><span class="stat-label">Возраст</span><span class="stat-value">${data.age} лет</span></div>`;
+    if (data.weight) html += `<div class="stat-row"><span class="stat-label">${t.stat_weight || 'Вес'}</span><span class="stat-value">${data.weight} ${t.unit_kg || 'кг'}</span></div>`;
+    if (data.height) html += `<div class="stat-row"><span class="stat-label">${t.stat_height || 'Рост'}</span><span class="stat-value">${data.height} ${t.unit_cm || 'см'}</span></div>`;
+    if (data.age) html += `<div class="stat-row"><span class="stat-label">${t.stat_age || 'Возраст'}</span><span class="stat-value">${data.age} ${t.unit_years || 'лет'}</span></div>`;
 
     if (data.activity) {
       const actText = activityLabels[data.activity]?.[lang] || data.activity;
-      html += `<div class="stat-row"><span class="stat-label">Активность</span><span class="stat-value">${actText}</span></div>`;
+      html += `<div class="stat-row"><span class="stat-label">${t.stat_activity || 'Активность'}</span><span class="stat-value">${actText}</span></div>`;
     }
 
     if (data.dietaryPreference) {
       const dietText = dietLabels[data.dietaryPreference]?.[lang] || data.dietaryPreference;
-      html += `<div class="stat-row"><span class="stat-label">Питание</span><span class="stat-value">${dietText}</span></div>`;
+      html += `<div class="stat-row"><span class="stat-label">${t.stat_diet || 'Питание'}</span><span class="stat-value">${dietText}</span></div>`;
     }
 
     const calories = calculateTargetCalories(data);
     if (calories) {
       html += `
         <div class="calories-box">
-          <div class="calories-title">Рекомендуемые калории</div>
-          <div class="calories-value">${calories.target} ккал</div>
+          <div class="calories-title">${t.recommended_calories || 'Рекомендуемые калории'}</div>
+          <div class="calories-value">${calories.target} ${t.calories_label || 'ккал'}</div>
           <div class="calories-sub">${calories.recommendation}</div>
           <div class="calories-meta">BMR: ${calories.bmr} · TDEE: ${calories.tdee}</div>
         </div>`;
     }
 
     if (!html) {
-      html = `<p class="account-empty">Данные профиля не заполнены</p>`;
+      html = `<p class="account-empty">${t.account_empty || 'Данные профиля не заполнены'}</p>`;
     }
 
     statsEl.innerHTML = html;
 
   } catch (err) {
     console.error('Ошибка загрузки профиля:', err);
-    statsEl.innerHTML = `<p class="account-empty">Не удалось загрузить данные</p>`;
+    statsEl.innerHTML = `<p class="account-empty">${t.account_load_error || 'Не удалось загрузить данные'}</p>`;
   }
 }
 
